@@ -1,0 +1,63 @@
+# syntax=docker/dockerfile:1
+# OpenBot + ferramentas de edição de vídeo (FFmpeg, Whisper, yt-dlp, Node, Python,
+# Playwright/Chromium, HyperFrames, Remotion, fontes).
+# Parte da imagem oficial do OpenBot e só acrescenta coisas; o app dele não muda.
+ARG OPENBOT_IMAGE=ghcr.io/nightly-labs/openbot:latest
+
+# ---------- whisper.cpp compilado à parte (só o binário vai para a imagem final) ----------
+FROM ubuntu:24.04 AS whisper
+ARG DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 https://github.com/ggml-org/whisper.cpp /src \
+  && cmake -S /src -B /src/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
+       -DGGML_NATIVE=OFF -DWHISPER_BUILD_TESTS=OFF \
+  && cmake --build /src/build -j"$(nproc)" --config Release --target whisper-cli \
+  && install -m 755 /src/build/bin/whisper-cli /usr/local/bin/whisper-cli
+
+# ---------- imagem final ----------
+FROM ${OPENBOT_IMAGE}
+USER root
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Sistema: vídeo, Python, fontes e a voz usada nos testes de legenda
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ffmpeg python3-venv python3-pip ca-certificates curl gnupg jq rsync \
+      fonts-noto-core fonts-noto-color-emoji fonts-liberation fonts-dejavu fonts-roboto \
+      fonts-inter fontconfig espeak-ng \
+  && rm -rf /var/lib/apt/lists/*
+
+# Node 22
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+  && apt-get install -y --no-install-recommends nodejs \
+  && rm -rf /var/lib/apt/lists/*
+
+# yt-dlp e whisper-cli
+RUN curl -fsSL -o /usr/local/bin/yt-dlp \
+      https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux \
+  && chmod 755 /usr/local/bin/yt-dlp
+COPY --from=whisper /usr/local/bin/whisper-cli /usr/local/bin/whisper-cli
+
+# Chromium do Playwright (mesma versão do motor) num lugar fixo, fora do /data,
+# já com as bibliotecas de sistema. HyperFrames/Remotion/Puppeteer também usam.
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
+RUN npx -y playwright@1.55.0 install --with-deps chromium \
+  && chmod -R a+rX /opt/ms-playwright \
+  && rm -rf /var/lib/apt/lists/* /root/.npm
+
+# Caminhos do Mac que as skills citam: /Users/psdev -> /data (casa do OpenBot),
+# e /opt/homebrew/bin com os mesmos nomes de programa.
+RUN mkdir -p /Users /opt/homebrew/bin \
+  && ln -s /data /Users/psdev \
+  && for b in ffmpeg ffprobe yt-dlp whisper-cli node npm npx python3; do \
+       ln -sf "$(command -v $b)" /opt/homebrew/bin/$b; done
+
+# Antes do app: cria os atalhos que precisam ficar dentro do /data (volume)
+COPY edicao-init.sh /usr/local/bin/edicao-init
+RUN chmod 755 /usr/local/bin/edicao-init
+
+USER openbot
+WORKDIR /data
+ENV PATH=${PATH}:/opt/homebrew/bin
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/edicao-init", "/opt/OpenBot/app/resources/hosting/openbot-container"]

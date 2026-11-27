@@ -1,11 +1,18 @@
+# Substitui docker/compose.yaml no seu fork do nightly-labs/openbot.
+# Em vez de baixar a imagem pronta, constrói a imagem com as ferramentas de edição
+# (docker/Dockerfile.edicao). O resto é igual ao original.
 services:
   openbot:
-    image: ghcr.io/nightly-labs/openbot:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.edicao
+      pull: true          # pega sempre a versão mais nova do OpenBot ao reconstruir
+    image: openbot-edicao:latest
     restart: unless-stopped
     security_opt:
       - seccomp=./seccomp.json
       - no-new-privileges:true
-    shm_size: 1g
+    shm_size: 1g          # o Chromium dos renders usa memória compartilhada
     stop_grace_period: 60s
     volumes:
       - openbot-data:/data
