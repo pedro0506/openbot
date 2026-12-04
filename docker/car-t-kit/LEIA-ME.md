@@ -26,8 +26,12 @@ Os dados ficam no volume `openbot-data`: trocar a branch ou fazer novo deploy n�
 Peça a qualquer agente: "Preenche `/data/car-t/politicas.md` com: garantia de 90 dias…".
 
 ## Uso
-No grupo **Esquadrão Car-T**, mande:
+No grupo **Esquadrão Car-T**, mande sempre começando com `@Radar`:
 
-> Otimiza este anúncio: https://produto.mercadolivre.com.br/MLB-... — termos: "bomba dagua gol g5 1.0"
+> @Radar otimiza este anúncio: https://produto.mercadolivre.com.br/MLB-... — termos: "bomba dagua gol g5 1.0"
 
 O Radar mostra o custo (cerca de US$ 0,38 por dossiê) e pede o "sim". Depois, a cadeia Radar → Lupa → Escriba → Prisma → Sentinela entrega o `PACOTE-FINAL.md` em `/data/car-t/produtos/<código>/`. Nenhum agente publica no Mercado Livre.
+
+Sem o `@Radar` no começo, o roteador do grupo pode mandar o pedido para vários agentes ao mesmo tempo, e o OpenBot recusa a passagem de vez entre eles. Se a cadeia parar, o último agente deixa pronta uma linha `@Próximo sua vez: pasta …` para você mandar no grupo.
+
+A cada deploy, a instrução completa dos 5 agentes (`imported/INSTRUCOES.md`) é atualizada sozinha.

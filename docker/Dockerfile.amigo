@@ -5,6 +5,7 @@ FROM ${OPENBOT_IMAGE}
 
 USER root
 COPY car-t-kit/rastreador.py car-t-kit/dossie.py car-t-kit/config.json car-t-kit/politicas.md car-t-kit/MONITORAMENTO.md /opt/car-t-kit/
+COPY car-t-kit/agentes/ /opt/car-t-kit/agentes/
 COPY car-t-init.sh /usr/local/bin/car-t-init
 RUN chmod 755 /usr/local/bin/car-t-init && chmod -R a+rX /opt/car-t-kit
 

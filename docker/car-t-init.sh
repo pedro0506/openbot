@@ -12,6 +12,17 @@ done
 [ -f /data/rastreador/config.json ] || cp "$KIT/config.json" /data/rastreador/config.json 2>/dev/null
 cp -f "$KIT/config.json" /data/rastreador/config.exemplo.json 2>/dev/null
 [ -f /data/car-t/politicas.md ] || cp "$KIT/politicas.md" /data/car-t/politicas.md 2>/dev/null
+# Atualiza a instrução completa dos agentes já importados (imported/INSTRUCOES.md),
+# reconhecendo cada agente pela primeira linha do arquivo ("# Agente: Radar — ...").
+for alvo in /data/OpenBot/Agents/*/imported/INSTRUCOES.md; do
+  [ -f "$alvo" ] || continue
+  cab=$(head -n 1 "$alvo")
+  for novo in "$KIT"/agentes/*.md; do
+    if [ "$(head -n 1 "$novo")" = "$cab" ] && ! cmp -s "$novo" "$alvo"; then
+      cp -f "$novo" "$alvo" && echo "car-t-init: instrução atualizada em $alvo"
+    fi
+  done
+done
 if [ -n "$APIFY_TOKEN" ]; then
   (umask 077; printf '%s' "$APIFY_TOKEN" > /data/.config/apify-token)
 fi
