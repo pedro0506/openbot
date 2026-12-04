@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# OpenBot + ferramentas de edição de vídeo (FFmpeg, Whisper, yt-dlp, Node, Python,
+# OpenBot + ferramentas de edição de vídeo (FFmpeg 9.1, Whisper, yt-dlp, Node, Python,
 # Playwright/Chromium, HyperFrames, Remotion, fontes).
 # Parte da imagem oficial do OpenBot e só acrescenta coisas; o app dele não muda.
 ARG OPENBOT_IMAGE=ghcr.io/nightly-labs/openbot:latest
@@ -23,10 +23,21 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 # Sistema: vídeo, Python, fontes e a voz usada nos testes de legenda
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ffmpeg python3-venv python3-pip ca-certificates curl gnupg jq rsync \
+      python3-venv python3-pip ca-certificates curl gnupg jq rsync \
       fonts-noto-core fonts-noto-color-emoji fonts-liberation fonts-dejavu fonts-roboto \
       fonts-inter fontconfig espeak-ng \
   && rm -rf /var/lib/apt/lists/*
+
+# FFmpeg 9.1 estático (BtbN, GPL: x264/x265, libass, freetype, harfbuzz, fontconfig).
+# O do Ubuntu 24.04 é o 6.1. Para trocar de versão, mude FFMPEG_SERIE (ex.: 9.2).
+# O arquivo "latest" da série recebe correções; a soma é conferida com a lista do mesmo release.
+ARG FFMPEG_SERIE=9.1
+RUN set -eu; f="ffmpeg-n${FFMPEG_SERIE}-latest-linux64-gpl-${FFMPEG_SERIE}.tar.xz"; \
+    base="https://github.com/BtbN/FFmpeg-Builds/releases/download/latest"; \
+    cd /tmp && curl -fsSLO "$base/$f" && curl -fsSL "$base/checksums.sha256" | grep " $f\$" | sha256sum -c - \
+  && tar -xJf "$f" && install -m 755 ffmpeg-*/bin/ffmpeg ffmpeg-*/bin/ffprobe /usr/local/bin/ \
+  && rm -rf /tmp/ffmpeg-* \
+  && /usr/local/bin/ffmpeg -version | head -1
 
 # Node 22
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
