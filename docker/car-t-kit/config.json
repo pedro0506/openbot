@@ -1,0 +1,63 @@
+{
+ "orcamento_mensal_usd": 4.5,
+ "dossie": {
+  "concorrentes": 4,
+  "avaliacoes_por_anuncio": 5,
+  "so_novos": true,
+  "palavras_proibidas": []
+ },
+ "mercado_livre": {
+  "dias": [
+   "segunda",
+   "quarta",
+   "sexta"
+  ],
+  "termos": [],
+  "itens_por_termo": 48,
+  "ordem": "relevance",
+  "filtros": {
+   "condition": "new",
+   "minPrice": null,
+   "maxPrice": null,
+   "freeShippingOnly": false,
+   "officialStoresOnly": false
+  },
+  "palavras_obrigatorias": [],
+  "palavras_proibidas": [],
+  "ignorar_patrocinados": false,
+  "alerta_queda_pct": 10,
+  "top": 10
+ },
+ "google": {
+  "dias": [
+   "segunda"
+  ],
+  "buscas": [],
+  "paginas": 1,
+  "pais": "br",
+  "idioma": "pt-BR",
+  "meus_sites": [],
+  "top": 10
+ },
+ "anuncios_meta": {
+  "dias": [
+   "segunda",
+   "quinta"
+  ],
+  "termos": [],
+  "paginas": [],
+  "pais": "BR",
+  "anuncios_por_busca": 10,
+  "dias_janela": 14,
+  "exigir_termo_no_texto": true,
+  "top": 10
+ },
+ "precos_usd": {
+  "ml_inicio_por_termo": 0.04,
+  "ml_por_item": 0.001,
+  "google_por_pagina": 0.0045,
+  "meta_por_anuncio": 0.0058,
+  "ml_detalhe_por_anuncio": 0.05,
+  "ml_avaliacao": 0.0015
+ }
+}

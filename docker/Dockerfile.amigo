@@ -1,0 +1,13 @@
+# Imagem do OpenBot com as ferramentas do Esquadrão Car-T (dossiê e rastreador do Mercado Livre).
+# Parte da imagem oficial e só acrescenta os scripts; a cada subida, car-t-init copia o kit para /data.
+ARG OPENBOT_IMAGE=ghcr.io/nightly-labs/openbot:latest
+FROM ${OPENBOT_IMAGE}
+
+USER root
+COPY car-t-kit/rastreador.py car-t-kit/dossie.py car-t-kit/config.json car-t-kit/politicas.md car-t-kit/MONITORAMENTO.md /opt/car-t-kit/
+COPY car-t-init.sh /usr/local/bin/car-t-init
+RUN chmod 755 /usr/local/bin/car-t-init && chmod -R a+rX /opt/car-t-kit
+
+USER openbot
+WORKDIR /data
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/car-t-init", "/opt/OpenBot/app/resources/hosting/openbot-container"]

@@ -1,7 +1,17 @@
+# Branch "amigo": OpenBot com as ferramentas do Esquadrão Car-T (docker/Dockerfile.amigo).
+# No Coolify: base directory /docker, compose /compose.yaml.
+# Token do Apify: crie a variável APIFY_TOKEN em Environment Variables (opcional; sem ela,
+# grave o token à mão em /data/.config/apify-token).
 services:
   openbot:
-    image: ghcr.io/nightly-labs/openbot:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.amigo
+      pull: true          # pega sempre a versão mais nova do OpenBot ao reconstruir
+    image: openbot-car-t:latest
     restart: unless-stopped
+    environment:
+      - APIFY_TOKEN=${APIFY_TOKEN:-}
     security_opt:
       - seccomp=./seccomp.json
       - no-new-privileges:true
