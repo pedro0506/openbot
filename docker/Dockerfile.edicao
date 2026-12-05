@@ -26,6 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       python3-venv python3-pip ca-certificates curl gnupg jq rsync \
       fonts-noto-core fonts-noto-color-emoji fonts-liberation fonts-dejavu fonts-roboto \
       fonts-inter fontconfig espeak-ng \
+      libgomp1 \
   && rm -rf /var/lib/apt/lists/*
 
 # FFmpeg 9.1 estático (BtbN, GPL: x264/x265, libass, freetype, harfbuzz, fontconfig).
@@ -49,6 +50,9 @@ RUN curl -fsSL -o /usr/local/bin/yt-dlp \
       https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux \
   && chmod 755 /usr/local/bin/yt-dlp
 COPY --from=whisper /usr/local/bin/whisper-cli /usr/local/bin/whisper-cli
+# O whisper-cli usa OpenMP (libgomp1, instalada acima). Antes ela vinha junto com o FFmpeg do Ubuntu;
+# com o FFmpeg estático sumiu. Esta checagem quebra o build se faltar alguma biblioteca.
+RUN ! ldd /usr/local/bin/whisper-cli | grep -q "not found"
 
 # Chromium do Playwright (mesma versão do motor) num lugar fixo, fora do /data,
 # já com as bibliotecas de sistema. HyperFrames/Remotion/Puppeteer também usam.
