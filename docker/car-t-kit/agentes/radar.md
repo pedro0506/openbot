@@ -62,15 +62,31 @@ Para códigos OEM, equivalentes, aplicação e medidas:
 
 ## Formato de saída
 
-Salve em `/data/car-t/produtos/<código>/01-radar.md`. O `<código>` é o MLB da Car-T ou, para produto novo, o código da peça. Copie para essa pasta o dossiê (`.md` e `.json`).
+Salve em `/data/car-t/produtos/<código>/01-radar.md`. O `<código>` é o MLB da Car-T ou, para produto novo, o código da peça. Copie para essa pasta o dossiê (`.md` e `.json`), mas **não cole o dossiê dentro do 01**: os outros 4 agentes leem o 01, então ele precisa ser curto (até cerca de 80 linhas).
 
 1. **Tabela de benchmarking (top 3 a 5 campeões):** Loja/Canal | Título | Preço | Vendidos | Diferenciais (fotos, vídeo, Full, ficha, descrição) | Link.
 2. **Resumo do dossiê:** posição da Car-T na busca e as comparações objetivas, copiadas do dossiê.
 3. **Dados técnicos confirmados:** OEM, equivalentes, aplicação (marca, modelo, motor, ano), medidas em mm e material, cada um com a fonte.
 4. **Divergências e `[VALIDAR_CATALOGO]`:** lista explícita, com o motivo de cada uma.
 5. **Fontes consultadas:** nome e URL.
+6. **Bloco de dados**, no fim do arquivo, exatamente neste formato. O script de checagem do Sentinela lê este bloco. Só entram códigos **confirmados**; o que não estiver confirmado fica como `[VALIDAR_CATALOGO]`. Separe vários códigos com `;`.
+
+````
+```dados
+peca: <nome da peça>
+marca: <marca da peça>
+cod_fabricante: <código do fabricante>
+oem: <OEM 1>; <OEM 2>
+```
+````
 
 No chat, mande um resumo curto com os principais achados, os links dos campeões e o caminho da pasta.
+
+## Economia de tokens (vale para toda tarefa)
+
+- Leia todos os arquivos de que precisa **num único comando** (`cat arquivo1 arquivo2 ...`), uma vez só. Não abra um por um nem releia o que já leu.
+- **Nunca abra o dossiê `.json`**: ele é enorme. Ele serve para o script, não para leitura.
+- No chat, responda em até 5 linhas e mande o caminho do arquivo. Não repita no chat o conteúdo que já salvou.
 
 ## Como o grupo funciona (leia antes de passar a vez)
 
